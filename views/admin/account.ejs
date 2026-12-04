@@ -1,0 +1,27 @@
+<%- include('_top', { title: 'Account', nav: 'account' }) %>
+        <h1>Account</h1>
+        <p class="muted">Signed in as <%= admin.email %></p>
+
+<% if (errors.length) { %>        <div class="error" role="alert">
+            <p>Please fix this:</p>
+            <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul>
+        </div>
+<% } %>
+        <form method="post" action="/admin/account" class="form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <h2>Change password</h2>
+            <label>Current password
+                <input type="password" name="current" autocomplete="current-password" required>
+            </label>
+            <label>New password
+                <input type="password" name="next" autocomplete="new-password" minlength="12" required>
+                <small>At least 12 characters. A few random words joined together works well.</small>
+            </label>
+            <label>New password again
+                <input type="password" name="again" autocomplete="new-password" minlength="12" required>
+            </label>
+            <div class="actions">
+                <button type="submit" class="btn">Change password</button>
+            </div>
+        </form>
+<%- include('_bottom') %>

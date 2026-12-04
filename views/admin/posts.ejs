@@ -1,0 +1,29 @@
+<%- include('_top', { title: 'Journal', nav: 'posts' }) %>
+        <div class="page-head">
+            <h1>Journal</h1>
+            <a href="/admin/posts/new" class="btn">Write a post</a>
+        </div>
+
+<% if (!posts.length) { %>        <p class="muted">No posts yet.</p>
+<% } %>
+<% posts.forEach(function (p) { %>
+        <article class="row">
+<% if (p.cover_image) { %>            <img src="<%= p.cover_image %>" alt="" class="thumb">
+<% } else { %>            <div class="thumb thumb-empty"></div>
+<% } %>            <div class="row-text">
+                <h3><%= p.title %></h3>
+                <p class="muted"><%= p.tag %></p>
+                <p class="chips"><% if (p.published) { %><span class="chip chip-ok">Live</span><% } else { %><span class="chip chip-warn">Draft</span><% } %></p>
+            </div>
+            <div class="row-actions">
+                <a href="/admin/posts/<%= p.id %>/edit" class="btn btn-small btn-outline">Edit</a>
+<% if (p.published) { %>                <a href="/journal/<%= p.slug %>" target="_blank" rel="noopener" class="btn btn-small btn-outline">View</a>
+<% } %>                <form method="post" action="/admin/posts/<%= p.id %>/delete" data-confirm="Delete this post? This cannot be undone.">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+            </div>
+        </article>
+<% }) %>
+        <script src="/js/admin.js" defer></script>
+<%- include('_bottom') %>

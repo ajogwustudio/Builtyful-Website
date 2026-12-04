@@ -1,0 +1,65 @@
+<%- include('../partials/top', { title: 'Checkout | Builtyful', css: 'press', active: '', foot: '' }) %>
+    <main>
+
+        <section class="page-header">
+            <p class="eyebrow">Shop</p>
+            <h1>Checkout.</h1>
+            <p class="page-intro">Tell us where to send your order.</p>
+        </section>
+
+        <section class="shop-body">
+<% if (!open) { %>            <div class="empty-note">
+                <p>Checkout is not open yet. Please check back soon.</p>
+                <a href="/cart" class="btn btn-primary">Back to your cart</a>
+            </div>
+<% } else { %>
+<% if (errors.length) { %>            <div class="form-error box" role="alert">
+                <p>Please fix this:</p>
+                <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul>
+            </div>
+<% } %>
+            <div class="cart-layout">
+                <form method="post" action="/checkout" class="shop-form">
+                    <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+
+                    <label>Full name
+                        <input type="text" name="name" value="<%= values.name || '' %>" maxlength="80" autocomplete="name" required>
+                    </label>
+                    <label>Phone number (WhatsApp if you can)
+                        <input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="25" autocomplete="tel" inputmode="tel" required>
+                    </label>
+                    <label>Email <span class="muted">(optional, we send a copy of your invoice)</span>
+                        <input type="email" name="email" value="<%= values.email || '' %>" maxlength="120" autocomplete="email">
+                    </label>
+                    <label>Delivery address
+                        <textarea name="address" rows="3" maxlength="250" autocomplete="street-address" required><%= values.address || '' %></textarea>
+                    </label>
+                    <label>City or state
+                        <input type="text" name="city" value="<%= values.city || '' %>" maxlength="60" autocomplete="address-level2" required>
+                    </label>
+                    <label>Notes <span class="muted">(optional)</span>
+                        <textarea name="notes" rows="2" maxlength="300"><%= values.notes || '' %></textarea>
+                    </label>
+
+                    <label class="check"><input type="checkbox" name="marketing" value="1"<%- values.marketing ? ' checked' : '' %>><span>Send me news about new products (optional)</span></label>
+                    <label class="check"><input type="checkbox" name="remember" value="1"<%- values.remember ? ' checked' : '' %>><span>Remember my details on this device for next time</span></label>
+
+                    <button type="submit" class="btn btn-primary btn-wide"<%- cart.ok ? '' : ' disabled' %>>Place order and see invoice</button>
+                    <p class="muted small">You will see your invoice and our bank details straight away. Pay within <%= hours %> hours to keep your order.</p>
+                </form>
+
+                <aside class="summary">
+                    <h2>Your order</h2>
+<% cart.items.forEach(function (it) { %>                    <p class="summary-line"><span><%= it.qty %> &times; <%= it.name %><%= it.size ? ' (size ' + it.size + ')' : '' %></span><span><%= it.issue ? '' : naira(it.lineTotal) %></span></p>
+<% if (it.issue) { %>                    <p class="form-error"><%= it.issue %> <a href="/cart">Fix in your cart</a></p>
+<% } %><% }) %>                    <dl class="totals">
+<% if (delivery > 0) { %>                        <div><dt>Delivery</dt><dd><%= naira(delivery) %></dd></div>
+<% } %>                        <div class="grand"><dt>Total</dt><dd><%= naira(cart.subtotal + (cart.ok && delivery ? delivery : 0)) %></dd></div>
+                    </dl>
+                    <p class="muted small"><a href="/cart">Change your cart</a></p>
+                </aside>
+            </div>
+<% } %>        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

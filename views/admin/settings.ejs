@@ -1,0 +1,51 @@
+<%- include('_top', { title: 'Settings', nav: 'settings' }) %>
+        <h1>Shop settings</h1>
+        <p class="muted">Customers see these on their invoice. Checkout stays closed until the bank details are saved.</p>
+
+<% if (errors.length) { %>        <div class="error" role="alert">
+            <p>Please fix this:</p>
+            <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul>
+        </div>
+<% } %>
+        <form method="post" action="/admin/settings" class="form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+            <h2>Bank account for payments</h2>
+            <label>Bank name
+                <input type="text" name="bank_name" value="<%= s.bank_name %>" maxlength="80" required>
+            </label>
+            <label>Account name
+                <input type="text" name="account_name" value="<%= s.account_name %>" maxlength="100" required>
+                <small>Exactly as the bank shows it, so customers trust it.</small>
+            </label>
+            <label>Account number
+                <input type="text" name="account_number" inputmode="numeric" value="<%= s.account_number %>" maxlength="10" required>
+            </label>
+
+            <h2>Where customers confirm payment</h2>
+            <label>Instagram name
+                <input type="text" name="instagram" value="<%= s.instagram %>" maxlength="60" placeholder="builtyful">
+                <small>Without the @. The invoice gets a button that opens a message to this account.</small>
+            </label>
+            <label>WhatsApp number (optional)
+                <input type="text" name="whatsapp" inputmode="tel" value="<%= s.whatsapp %>" maxlength="25" placeholder="0801 234 5678">
+                <small>Used for a WhatsApp button if you have not set an Instagram name.</small>
+            </label>
+
+            <h2>Orders</h2>
+            <div class="two">
+                <label>Hours to pay
+                    <input type="text" name="deadline_hours" inputmode="numeric" value="<%= s.deadline_hours %>">
+                    <small>After this, an unpaid order expires and its stock goes back.</small>
+                </label>
+                <label>Delivery fee (&#8358;)
+                    <input type="text" name="delivery_fee" inputmode="numeric" value="<%= s.delivery_fee %>">
+                    <small>Added to every order. 0 means none. You can change it on an individual order.</small>
+                </label>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn">Save settings</button>
+            </div>
+        </form>
+<%- include('_bottom') %>

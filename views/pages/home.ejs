@@ -1,0 +1,121 @@
+<%- include('../partials/top', { title: 'Builtyful', css: 'home', active: '', foot: '' }) %>
+    <main>
+
+        <!-- Hero -->
+        <section class="hero" id="shop">
+            <div class="hero-content">
+                <h1>
+                    <span>Built for the fight.</span>
+                    <span class="muted">Beautiful through it.</span>
+                </h1>
+                <p class="hero-text">
+                    Shoes, sandals, belts and bags for people who are building.
+                </p>
+                <div class="hero-actions">
+                    <a href="#shoes" class="btn btn-primary">Shop the collection</a>
+                    <a href="/our-story" class="text-link">Our story &rsaquo;</a>
+                </div>
+            </div>
+
+            <!-- Slider -->
+            <div class="slider" aria-roledescription="carousel" aria-label="Featured products">
+                <div class="slide is-active">
+                    <img src="/pictures/shoes.png" alt="Black leather loafers" fetchpriority="high" decoding="async">
+                    <div class="slide-info">
+                        <p class="slide-title">Shoes</p>
+                        <p>Loafers made to be seen coming.</p>
+                        <a href="/shoes" class="btn btn-light">Shop shoes</a>
+                    </div>
+                </div>
+
+                <div class="slide">
+                    <img src="/pictures/sandals.png" alt="Black leather buckled sandals" loading="lazy" decoding="async">
+                    <div class="slide-info">
+                        <p class="slide-title">Sandals</p>
+                        <p>Black leather, buckled down. Easy all day.</p>
+                        <a href="/sandals" class="btn btn-light">Shop sandals</a>
+                    </div>
+                </div>
+
+                <div class="slide">
+                    <img src="/pictures/belts.png" alt="Leather belt with a gold buckle" loading="lazy" decoding="async">
+                    <div class="slide-info">
+                        <p class="slide-title">Belts</p>
+                        <p>Gold buckle or matte black. Holds the line.</p>
+                        <a href="/belts" class="btn btn-light">Shop belts</a>
+                    </div>
+                </div>
+
+                <div class="slide">
+                    <img src="/pictures/bags.png" alt="Leather briefcase" loading="lazy" decoding="async">
+                    <div class="slide-info">
+                        <p class="slide-title">Bags</p>
+                        <p>Briefcases and pouches for the work day.</p>
+                        <a href="/bags" class="btn btn-light">Shop bags</a>
+                    </div>
+                </div>
+
+                <button class="arrow prev" aria-label="Previous slide">&lsaquo;</button>
+                <button class="arrow next" aria-label="Next slide">&rsaquo;</button>
+                <!-- Dots are added by script.js -->
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="categories">
+
+            <article class="category-card" id="shoes">
+                <h2>Shoes</h2>
+                <p>Loafers made to be seen coming.</p>
+                <div class="card-links">
+                    <a href="/shoes" class="link-arrow">Learn more &rsaquo;</a>
+                    <a href="/shoes" class="link-arrow">Shop &rsaquo;</a>
+                </div>
+                <img src="/pictures/shoes.png" alt="Black leather loafers" loading="lazy" decoding="async">
+            </article>
+
+            <article class="category-card" id="sandals">
+                <h2>Sandals</h2>
+                <p>Black leather, buckled down. Easy all day.</p>
+                <div class="card-links">
+                    <a href="/sandals" class="link-arrow">Learn more &rsaquo;</a>
+                    <a href="/sandals" class="link-arrow">Shop &rsaquo;</a>
+                </div>
+                <img src="/pictures/sandals.png" alt="Black leather buckled sandals" loading="lazy" decoding="async">
+            </article>
+
+            <article class="category-card" id="belts">
+                <h2>Belts</h2>
+                <p>Gold buckle or matte black. Holds the line.</p>
+                <div class="card-links">
+                    <a href="/belts" class="link-arrow">Learn more &rsaquo;</a>
+                    <a href="/belts" class="link-arrow">Shop &rsaquo;</a>
+                </div>
+                <img src="/pictures/belts.png" alt="Leather belt with a gold buckle" loading="lazy" decoding="async">
+            </article>
+
+            <article class="category-card" id="bags">
+                <h2>Bags</h2>
+                <p>Briefcases and pouches for the work day.</p>
+                <div class="card-links">
+                    <a href="/bags" class="link-arrow">Learn more &rsaquo;</a>
+                    <a href="/bags" class="link-arrow">Shop &rsaquo;</a>
+                </div>
+                <img src="/pictures/bags.png" alt="Leather briefcase" loading="lazy" decoding="async">
+            </article>
+
+        </section>
+
+        <!-- Brand message -->
+        <section class="brand-message" id="story">
+            <img src="/pictures/builtyful-icon.png" alt="">
+            <h2>You already belong here.</h2>
+            <p>
+                Builtyful walks the whole road with you &mdash; the fight,
+                the doubt, the finishing. Beauty isn&rsquo;t a reward
+                at the end. It&rsquo;s there the entire way.
+            </p>
+            <a href="/our-story" class="link-arrow">Read our story &rsaquo;</a>
+        </section>
+    </main>
+<%- include('../partials/bottom', { scripts: ['home'] }) %>

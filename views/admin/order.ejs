@@ -1,0 +1,96 @@
+<%- include('_top', { title: 'Order ' + order.reference, nav: 'orders' }) %>
+<% var st = order.status; var canPay = st === 'awaiting_payment' || st === 'payment_reported'; %>
+        <p><a href="/admin/orders" class="small-link">&larr; All orders</a></p>
+        <div class="page-head">
+            <h1><%= order.reference %></h1>
+            <span class="chip status-chip status-<%= st %>"><%= labels[st] %></span>
+        </div>
+
+<% if (error) { %>        <div class="error" role="alert"><p><%= error %></p></div>
+<% } %>
+<% if (order.admin_note && /PAID ONLINE/.test(order.admin_note)) { %>        <div class="notice-warn"><strong>Needs your attention.</strong> <%= order.admin_note %></div>
+<% } %>
+<% if (st === 'payment_reported' && order.paid_via !== 'paystack') { %>        <div class="notice-warn">
+            <strong>The customer says they have paid.</strong>
+            Open your bank app and look for <strong><%= naira(order.total) %></strong> with the narration <strong><%= order.reference %></strong><%= order.payer_name ? ' from ' + order.payer_name : '' %>. Only click <em>Mark as paid</em> when you can see the money.
+        </div>
+<% } %>
+
+        <section class="panel">
+            <h2>Customer</h2>
+            <p><strong><%= order.name %></strong></p>
+            <p>+<%= order.phone %><% if (wa) { %> &middot; <a href="<%= wa %>" target="_blank" rel="noopener" class="small-link">Message on WhatsApp</a><% } %></p>
+<% if (order.email) { %>            <p><%= order.email %></p>
+<% } %>            <p><%= order.address %>, <%= order.city %></p>
+<% if (order.notes) { %>            <p class="muted">Customer note: <%= order.notes %></p>
+<% } %>            <p class="muted small">News emails: <%= order.marketing ? 'OK to send' : 'not ticked' %></p>
+        </section>
+
+        <section class="panel">
+            <h2>Items</h2>
+<% items.forEach(function (it) { %>            <p class="line"><span><%= it.qty %> &times; <%= it.name %><%= it.size ? ' (size ' + it.size + ')' : '' %></span><span><%= naira(it.price * it.qty) %></span></p>
+<% }) %>            <p class="line"><span>Delivery</span><span><%= naira(order.delivery_fee) %></span></p>
+            <p class="line total"><span>Total</span><span><%= naira(order.total) %></span></p>
+<% if (canPay) { %>            <form method="post" action="/admin/orders/<%= order.id %>/action" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="action" value="fee">
+                <label>Delivery fee (&#8358;)
+                    <input type="text" name="delivery_fee" inputmode="numeric" value="<%= order.delivery_fee %>">
+                </label>
+                <button type="submit" class="btn btn-small btn-outline">Update fee</button>
+            </form>
+<% } %>        </section>
+
+        <section class="panel">
+            <h2>Timeline</h2>
+            <p class="muted">Ordered: <%= formatDate(order.created_at) %></p>
+<% if (st === 'awaiting_payment') { %>            <p class="muted">Pay by: <%= formatDate(order.expires_at) %></p>
+<% } %><% if (order.reported_at) { %>            <p class="muted">Customer reported payment: <%= formatDate(order.reported_at) %></p>
+<% } %><% if (order.paid_at) { %>            <p class="muted">Marked paid: <%= formatDate(order.paid_at) %><%= order.paid_via === 'paystack' ? ' (online with Paystack, ref ' + order.paystack_ref + ')' : order.paid_via === 'transfer' ? ' (bank transfer)' : '' %></p>
+<% } %><% if (order.shipped_at) { %>            <p class="muted">Shipped: <%= formatDate(order.shipped_at) %></p>
+<% } %><% if (order.delivered_at) { %>            <p class="muted">Delivered: <%= formatDate(order.delivered_at) %></p>
+<% } %><% if (order.cancelled_at) { %>            <p class="muted"><%= st === 'expired' ? 'Expired' : 'Cancelled' %>: <%= formatDate(order.cancelled_at) %></p>
+<% } %>        </section>
+
+        <section class="panel">
+            <h2>Actions</h2>
+            <div class="actions">
+<% if (canPay && paystackOn && order.paystack_ref) { %>                <form method="post" action="/admin/orders/<%= order.id %>/action">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="check_paystack">
+                    <button type="submit" class="btn btn-outline">Check payment on Paystack</button>
+                </form>
+<% } %>
+<% if (canPay) { %>                <form method="post" action="/admin/orders/<%= order.id %>/action" data-confirm="Have you seen <%= naira(order.total) %> with the narration <%= order.reference %> in your bank app?">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="paid">
+                    <button type="submit" class="btn">Mark as paid</button>
+                </form>
+<% } %><% if (st === 'paid') { %>                <form method="post" action="/admin/orders/<%= order.id %>/action">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="shipped">
+                    <button type="submit" class="btn">Mark as shipped</button>
+                </form>
+<% } %><% if (st === 'paid' || st === 'shipped') { %>                <form method="post" action="/admin/orders/<%= order.id %>/action">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="delivered">
+                    <button type="submit" class="btn btn-outline">Mark as delivered</button>
+                </form>
+<% } %><% if (st === 'expired') { %>                <form method="post" action="/admin/orders/<%= order.id %>/action" data-confirm="Reopen this order and set the stock aside again?">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="reopen">
+                    <button type="submit" class="btn btn-outline">Reopen order</button>
+                </form>
+<% } %><% if (canPay || st === 'paid') { %>                <form method="post" action="/admin/orders/<%= order.id %>/action" data-confirm="Cancel this order? The items go back into stock.">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="cancel">
+                    <button type="submit" class="btn btn-danger">Cancel order</button>
+                </form>
+<% } %>            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Your private note</h2>
+            <form method="post" action="/admin/orders/<%= order.id %>/action" class="form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="note">
+                <textarea name="admin_note" rows="3" maxlength="500"><%= order.admin_note %></textarea>
+                <div class="actions"><button type="submit" class="btn btn-small btn-outline">Save note</button></div>
+            </form>
+        </section>
+
+        <script src="/js/admin.js" defer></script>
+<%- include('_bottom') %>

@@ -1,0 +1,32 @@
+<%- include('../partials/top', { title: 'Journal | Builtyful', css: 'journal', active: '', foot: 'journal', description: 'Style, craft and the people who are building.' }) %>
+    <main>
+
+        <!-- Page header -->
+        <section class="page-header">
+            <p class="eyebrow">Company</p>
+            <h1>Journal.</h1>
+            <p class="page-intro">Style, craft and the people who are building.</p>
+        </section>
+
+        <!-- Cards -->
+        <section class="cards">
+            <div class="card-grid">
+
+<% posts.forEach(function (p, i) { %>                <article class="info-card">
+<% if (p.cover_image) { %>                    <div class="info-card-image">
+                        <img src="<%= p.cover_image %>" alt="<%= p.cover_alt %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>" decoding="async">
+                    </div>
+<% } %>                    <div class="info-card-text">
+                        <p class="card-tag"><%= p.tag %></p>
+                        <h2 class="card-title"><%= p.title %></h2>
+                        <p class="card-text"><%= p.excerpt %></p>
+                        <a href="/journal/<%= p.slug %>" class="link-arrow" aria-label="Read: <%= p.title %>">Read &rsaquo;</a>
+                    </div>
+                </article>
+
+<% }) %>            </div>
+<% if (!posts.length) { %>            <p class="page-intro">New stories are on the way.</p>
+<% } %>        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

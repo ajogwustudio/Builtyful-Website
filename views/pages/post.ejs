@@ -1,0 +1,29 @@
+<%- include('../partials/top', { title: post.title + ' | Builtyful', css: 'our-story', active: '', foot: 'journal', description: post.excerpt }) %>
+    <main>
+
+        <!-- Page header -->
+        <section class="page-header">
+            <p class="eyebrow"><%= post.tag %></p>
+            <h1><%= post.title %></h1>
+            <p class="page-intro"><%= post.excerpt %></p>
+        </section>
+<% if (post.cover_image) { %>
+        <!-- Banner -->
+        <section class="page-banner">
+            <img src="<%= post.cover_image %>" alt="<%= post.cover_alt %>">
+        </section>
+<% } %>
+        <!-- Content -->
+        <section class="page-body">
+            <div class="article">
+
+<%- bodyHtml %>
+                <div class="article-actions">
+                    <a href="/journal" class="btn btn-primary">Back to the journal</a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

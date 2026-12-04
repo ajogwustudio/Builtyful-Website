@@ -1,0 +1,43 @@
+<%- include('_top', { title: 'Products', nav: 'products' }) %>
+        <div class="page-head">
+            <h1>Products</h1>
+            <a href="/admin/products/new" class="btn">Add a product</a>
+        </div>
+
+<% groups.forEach(function (g) { %>
+        <section class="group">
+            <div class="group-head">
+                <h2><%= g.cat.title %></h2>
+                <a href="/admin/products/new?category=<%= g.cat.key %>" class="small-link">Add to <%= g.cat.title %></a>
+            </div>
+<% if (!g.items.length) { %>            <p class="muted">Nothing here yet.</p>
+<% } %>
+<% g.items.forEach(function (p) { %>
+            <article class="row">
+                <img src="<%= p.image %>" alt="" class="thumb">
+                <div class="row-text">
+                    <h3><%= p.name %></h3>
+                    <p class="muted"><%= p.price > 0 ? '₦' + p.price.toLocaleString('en-NG') : 'No price yet' %> &middot; <%= p.stock %> in stock</p>
+                    <p class="chips">
+                        <% if (!p.published) { %><span class="chip chip-warn">Hidden</span><% } else { %><span class="chip chip-ok">Live</span><% } %>
+                        <% if (p.stock <= 0) { %><span class="chip">Out of stock</span><% } %>
+                        <% if (p.price <= 0) { %><span class="chip">No price</span><% } %>
+                    </p>
+                </div>
+                <div class="row-actions">
+                    <a href="/admin/products/<%= p.id %>/edit" class="btn btn-small btn-outline">Edit</a>
+                    <form method="post" action="/admin/products/<%= p.id %>/toggle">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <button type="submit" class="btn btn-small btn-outline"><%= p.published ? 'Hide' : 'Show' %></button>
+                    </form>
+                    <form method="post" action="/admin/products/<%= p.id %>/delete" data-confirm="Delete <%= p.name %>? This cannot be undone.">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </div>
+            </article>
+<% }) %>
+        </section>
+<% }) %>
+        <script src="/js/admin.js" defer></script>
+<%- include('_bottom') %>

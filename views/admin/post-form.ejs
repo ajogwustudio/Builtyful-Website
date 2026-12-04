@@ -1,0 +1,59 @@
+<%- include('_top', { title: isNew ? 'Write a post' : 'Edit post', nav: 'posts' }) %>
+        <p><a href="/admin/posts" class="small-link">&larr; All posts</a></p>
+        <h1><%= isNew ? 'Write a post' : 'Edit post' %></h1>
+
+<% if (errors.length) { %>        <div class="error" role="alert">
+            <p>Please fix this:</p>
+            <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul>
+        </div>
+<% } %>
+        <form method="post" action="<%= isNew ? '/admin/posts' : '/admin/posts/' + post.id %>" enctype="multipart/form-data" class="form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+            <label>Title
+                <input type="text" name="title" value="<%= post.title %>" maxlength="120" required>
+            </label>
+
+            <div class="two">
+                <label>Tag
+                    <input type="text" name="tag" value="<%= post.tag %>" maxlength="20" list="tags">
+                    <datalist id="tags"><option value="Style"><option value="Work"><option value="Details"><option value="Story"></datalist>
+                </label>
+                <label class="check">
+                    <input type="checkbox" name="published" value="1"<%- post.published ? ' checked' : '' %>>
+                    <span>Publish on the website</span>
+                </label>
+            </div>
+
+            <label>Short summary
+                <input type="text" name="excerpt" value="<%= post.excerpt %>" maxlength="160">
+                <small>One or two lines. It shows on the Journal page under the title.</small>
+            </label>
+
+            <label>The post
+                <textarea name="body" rows="16"><%= post.body %></textarea>
+                <small>Press Enter twice to start a new paragraph. Start a line with <code>## </code> to make a heading.</small>
+            </label>
+
+            <fieldset class="photo">
+                <legend>Cover photo (optional)</legend>
+<% if (post.cover_image) { %>                <img src="<%= post.cover_image %>" alt="" class="photo-current">
+                <label class="check">
+                    <input type="checkbox" name="remove_cover" value="1">
+                    <span>Remove this photo</span>
+                </label>
+<% } %>                <label><%= post.cover_image ? 'Replace the photo' : 'Choose a photo' %>
+                    <input type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+                    <small class="photo-rules"><strong>Best size: 2000 &times; 1000 px (wide).</strong> Smallest we accept: 1000 &times; 500 px. JPG, PNG or WebP, up to <strong>5 MB</strong>. It shows as a wide banner on the post and a smaller crop on the Journal page, so keep the main subject near the middle.</small>
+                </label>
+                <label>Describe the photo
+                    <input type="text" name="cover_alt" value="<%= post.cover_alt %>" maxlength="160">
+                </label>
+            </fieldset>
+
+            <div class="actions">
+                <button type="submit" class="btn"><%= isNew ? 'Save post' : 'Save changes' %></button>
+                <a href="/admin/posts" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+<%- include('_bottom') %>

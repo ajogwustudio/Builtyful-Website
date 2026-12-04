@@ -1,0 +1,57 @@
+<%- include('../partials/top', { title: 'Your cart | Builtyful', css: 'press', active: '', foot: '' }) %>
+    <main>
+
+        <section class="page-header">
+            <p class="eyebrow">Shop</p>
+            <h1>Your cart.</h1>
+            <p class="page-intro"><%= cart.items.length ? 'Check your order, then continue.' : 'Nothing here yet.' %></p>
+        </section>
+
+        <section class="shop-body">
+<% if (!cart.items.length) { %>            <div class="empty-note">
+                <p>Your cart is empty.</p>
+                <a href="/shoes" class="btn btn-primary">Browse the shoes</a>
+            </div>
+<% } else { %>            <div class="cart-layout">
+                <div class="cart-lines">
+<% cart.items.forEach(function (it) { %>                    <article class="cart-line">
+<% if (it.product) { %>                        <a href="/product/<%= it.product.slug %>" class="cart-thumb"><img src="<%= it.product.image %>" alt="" loading="lazy" decoding="async"></a>
+<% } else { %>                        <div class="cart-thumb"></div>
+<% } %>                        <div class="cart-text">
+                            <h2><%= it.name %></h2>
+<% if (it.size) { %>                            <p class="muted">Size <%= it.size %></p>
+<% } %>                            <p class="muted"><%= it.price > 0 ? naira(it.price) + ' each' : '' %></p>
+<% if (it.issue) { %>                            <p class="form-error"><%= it.issue %></p>
+<% } %>                        </div>
+                        <div class="cart-controls">
+                            <form method="post" action="/cart/update" class="qty-form">
+                                <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+                                <input type="hidden" name="i" value="<%= it.index %>">
+                                <label class="sr-only" for="q<%= it.index %>">Quantity</label>
+                                <select name="qty" id="q<%= it.index %>">
+<% for (var q = 1; q <= 10; q++) { %>                                    <option value="<%= q %>"<%- q === it.qty ? ' selected' : '' %>><%= q %></option>
+<% } %>                                </select>
+                                <button type="submit" name="action" value="update" class="link-btn">Update</button>
+                                <button type="submit" name="action" value="remove" class="link-btn link-btn-quiet">Remove</button>
+                            </form>
+                        </div>
+                        <p class="cart-total"><%= it.issue ? '' : naira(it.lineTotal) %></p>
+                    </article>
+<% }) %>                </div>
+
+                <aside class="summary">
+                    <h2>Summary</h2>
+                    <dl class="totals">
+                        <div><dt>Items</dt><dd><%= naira(cart.subtotal) %></dd></div>
+<% if (delivery > 0) { %>                        <div><dt>Delivery</dt><dd><%= naira(delivery) %></dd></div>
+<% } %>                        <div class="grand"><dt>Total</dt><dd><%= naira(cart.subtotal + (cart.ok && delivery ? delivery : 0)) %></dd></div>
+                    </dl>
+<% if (cart.ok) { %>                    <a href="/checkout" class="btn btn-primary btn-wide">Continue to checkout</a>
+                    <p class="muted small">You pay by bank transfer. No account needed.</p>
+<% } else { %>                    <p class="form-error">Please fix the items marked above before you continue.</p>
+<% } %>                </aside>
+            </div>
+<% } %>        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

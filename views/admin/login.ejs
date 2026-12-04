@@ -1,0 +1,16 @@
+<%- include('_top', { title: 'Log in' }) %>
+        <section class="login">
+            <img src="/pictures/builtyful-logo.png" alt="Builtyful" class="login-logo">
+            <h1>Log in</h1>
+<% if (error) { %>            <p class="error" role="alert"><%= error %></p>
+<% } %>            <form method="post" action="/admin/login" class="form">
+                <label>Email
+                    <input type="email" name="email" value="<%= email %>" autocomplete="username" required autofocus>
+                </label>
+                <label>Password
+                    <input type="password" name="password" autocomplete="current-password" required>
+                </label>
+                <button type="submit" class="btn">Log in</button>
+            </form>
+        </section>
+<%- include('_bottom') %>

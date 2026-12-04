@@ -1,0 +1,96 @@
+<%- include('../partials/top', { title: 'Invoice ' + order.reference + ' | Builtyful', css: 'press', active: '', foot: '' }) %>
+<% var waiting = order.status === 'awaiting_payment'; var reported = order.status === 'payment_reported'; var expired = order.status === 'expired'; %>
+    <main>
+
+        <section class="page-header">
+            <p class="eyebrow">Invoice</p>
+            <h1><%= order.reference %></h1>
+            <p class="page-intro"><span class="status status-<%= order.status %>"><%= statusLabel %></span></p>
+        </section>
+
+        <section class="shop-body">
+            <div class="invoice-shell<%= isNew ? ' is-overlay' : '' %>"<%- isNew ? ' role="dialog" aria-modal="true" aria-label="Your invoice"' : '' %>>
+                <div class="invoice">
+<% if (isNew) { %>                    <a href="/order/<%= order.reference %>/<%= order.token %>" class="invoice-close" aria-label="Close invoice">&times;</a>
+<% } %>
+                    <h2 class="invoice-title">Thank you, <%= order.name.split(' ')[0] %>.</h2>
+<% if (waiting) { %>                    <p class="muted">Your order is saved. Pay by bank transfer to confirm it.</p>
+<% } %>
+<% if (error) { %>                    <p class="form-error" role="alert"><%= error %></p>
+<% } %><% if (banner) { %>                    <p class="banner-note" role="status"><%= banner %></p>
+<% } %>
+                    <div class="invoice-items">
+<% items.forEach(function (it) { %>                        <p class="summary-line"><span><%= it.qty %> &times; <%= it.name %><%= it.size ? ' (size ' + it.size + ')' : '' %></span><span><%= naira(it.price * it.qty) %></span></p>
+<% }) %>                    </div>
+                    <dl class="totals">
+<% if (order.delivery_fee > 0) { %>                        <div><dt>Delivery</dt><dd><%= naira(order.delivery_fee) %></dd></div>
+<% } %>                        <div class="grand"><dt>Total to pay</dt><dd><%= naira(order.total) %></dd></div>
+                    </dl>
+
+<% if (waiting && paystackOn) { %>                    <div class="pay-online">
+                        <h3>Pay now</h3>
+                        <p class="muted">Card, bank transfer or USSD, on Paystack's secure page. Your order is marked paid as soon as it goes through.</p>
+                        <form method="post" action="/order/<%= order.reference %>/<%= order.token %>/pay-online" class="shop-form compact">
+                            <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+<% if (!order.email) { %>                            <label>Your email <span class="muted">(Paystack sends your receipt here)</span>
+                                <input type="email" name="email" maxlength="120" autocomplete="email" required>
+                            </label>
+<% } %>                            <button type="submit" class="btn btn-primary btn-wide">Pay <%= naira(order.total) %> now</button>
+                        </form>
+                        <p class="muted small">Prefer to send a bank transfer yourself? Use the details below.</p>
+                    </div>
+<% } %>
+<% if (waiting || reported) { %>                    <div class="pay-box">
+                        <h3><%= paystackOn && waiting ? 'Or pay by bank transfer' : 'Pay by bank transfer' %></h3>
+                        <dl class="pay-rows">
+                            <div><dt>Bank</dt><dd><%= settings.bank_name %></dd></div>
+                            <div><dt>Account name</dt><dd><%= settings.account_name %></dd></div>
+                            <div><dt>Account number</dt><dd><strong><%= settings.account_number %></strong> <button type="button" class="copy-btn" data-copy="<%= settings.account_number %>">Copy</button></dd></div>
+                            <div><dt>Amount</dt><dd><strong><%= naira(order.total) %></strong> <button type="button" class="copy-btn" data-copy="<%= order.total %>">Copy</button></dd></div>
+                            <div><dt>Narration</dt><dd><strong><%= order.reference %></strong> <button type="button" class="copy-btn" data-copy="<%= order.reference %>">Copy</button></dd></div>
+                        </dl>
+<% if (waiting) { %>                        <p class="muted small">Please pay by <strong><%= formatDate(order.expires_at) %></strong>, and put <strong><%= order.reference %></strong> as the narration so we can match your payment.</p>
+<% } %>                    </div>
+<% } %>
+<% if (waiting) { %>                    <div class="confirm-box">
+                        <h3>After you pay</h3>
+<% if (igLink) { %>                        <p class="muted">Send us your receipt on Instagram so we can confirm your payment quickly.</p>
+                        <a href="<%= igLink %>" target="_blank" rel="noopener" class="btn btn-primary btn-wide">Confirm payment on Instagram</a>
+                        <p class="muted small">Instagram cannot fill in your message, so tap Copy, paste it in the chat and attach your receipt.</p>
+                        <p class="copy-message"><span><%= igMessage %></span> <button type="button" class="copy-btn" data-copy="<%= igMessage %>">Copy message</button></p>
+<% } else if (waShop) { %>                        <a href="<%= waShop %>" target="_blank" rel="noopener" class="btn btn-primary btn-wide">Confirm payment on WhatsApp</a>
+<% } %>
+                        <form method="post" action="/order/<%= order.reference %>/<%= order.token %>/paid" class="shop-form compact">
+                            <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+                            <p class="muted small">Already paid? Tell us, and we will check our bank account.</p>
+                            <label>Name on the account you paid from <span class="muted">(optional)</span>
+                                <input type="text" name="payer_name" maxlength="80">
+                            </label>
+                            <button type="submit" class="btn btn-outline btn-wide">I have made the transfer</button>
+                        </form>
+                    </div>
+<% } else if (reported) { %>                    <div class="confirm-box">
+                        <h3>Thank you</h3>
+                        <p class="muted">We will check our bank account and confirm your payment. This page updates when we do.</p>
+<% if (igLink) { %>                        <a href="<%= igLink %>" target="_blank" rel="noopener" class="btn btn-outline btn-wide">Send your receipt on Instagram</a>
+<% } %>                    </div>
+<% } else if (order.status === 'paid') { %>                    <div class="confirm-box"><h3>Payment confirmed</h3><p class="muted"><%= order.paid_via === 'paystack' ? 'Thank you, your online payment went through. ' : '' %>We are getting your order ready.</p></div>
+<% } else if (order.status === 'shipped') { %>                    <div class="confirm-box"><h3>On its way</h3><p class="muted">Your order has been sent to <%= order.address %>, <%= order.city %>.</p></div>
+<% } else if (order.status === 'delivered') { %>                    <div class="confirm-box"><h3>Delivered</h3><p class="muted">We hope you love it.</p></div>
+<% } else if (expired) { %>                    <div class="confirm-box"><h3>This order expired</h3><p class="muted">We did not receive payment in time. If you have already paid, send your receipt on Instagram and we will sort it out.</p>
+<% if (igLink) { %>                        <a href="<%= igLink %>" target="_blank" rel="noopener" class="btn btn-outline btn-wide">Message us on Instagram</a>
+<% } %></div>
+<% } else if (order.status === 'cancelled') { %>                    <div class="confirm-box"><h3>Cancelled</h3><p class="muted">This order was cancelled.</p></div>
+<% } %>
+                    <div class="invoice-extras">
+<% if (emailed && mailOn) { %>                        <p class="muted small">A copy of this invoice was sent to <%= order.email %>.</p>
+<% } %><% if (waSelf && (waiting || reported)) { %>                        <a href="<%= waSelf %>" target="_blank" rel="noopener" class="small-link">Save this invoice in WhatsApp</a>
+<% } %>                        <button type="button" class="copy-btn" data-copy="<%= link %>">Copy invoice link</button>
+                        <p class="muted small">Keep this link. You can open it any time, or find your order on the <a href="/track">Track an order</a> page.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: ['copy'] }) %>

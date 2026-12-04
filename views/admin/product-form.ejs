@@ -1,0 +1,83 @@
+<%- include('_top', { title: isNew ? 'Add a product' : 'Edit product', nav: 'products' }) %>
+        <p><a href="/admin/products" class="small-link">&larr; All products</a></p>
+        <h1><%= isNew ? 'Add a product' : 'Edit product' %></h1>
+
+<% if (errors.length) { %>        <div class="error" role="alert">
+            <p>Please fix this:</p>
+            <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul>
+        </div>
+<% } %>
+        <form method="post" action="<%= isNew ? '/admin/products' : '/admin/products/' + product.id %>" enctype="multipart/form-data" class="form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+            <label>Category
+                <select name="category">
+<% Object.values(categories).forEach(function (c) { %>                    <option value="<%= c.key %>"<%- product.category === c.key ? ' selected' : '' %>><%= c.title %></option>
+<% }) %>                </select>
+            </label>
+
+            <label>Name
+                <input type="text" name="name" value="<%= product.name %>" maxlength="80" required>
+            </label>
+
+            <label>Short description
+                <input type="text" name="description" value="<%= product.description %>" maxlength="140">
+                <small>One short line, like &ldquo;Gold at the buckle. Lug sole.&rdquo;</small>
+            </label>
+
+            <div class="two">
+                <label>Price (&#8358;)
+                    <input type="text" name="price" inputmode="numeric" value="<%= product.price %>">
+                    <small>Whole naira, like 45000.</small>
+                </label>
+                <label>In stock
+                    <input type="text" name="stock" inputmode="numeric" value="<%= product.stock %>">
+                </label>
+            </div>
+
+            <label>Sizes (optional)
+                <input type="text" name="sizes" value="<%= product.sizes || '' %>" maxlength="120">
+                <small>Separate with commas, like 40, 41, 42, 43. Customers must pick one. Leave empty if the product has no sizes. The stock number above is the total for all sizes.</small>
+            </label>
+
+            <label>Longer description (optional)
+                <textarea name="details" rows="6"><%= product.details || '' %></textarea>
+                <small>Shows on the product page. Press Enter twice for a new paragraph. Start a line with <code>## </code> for a heading.</small>
+            </label>
+
+            <fieldset class="photo">
+                <legend>Photo</legend>
+<% if (product.image) { %>                <img src="<%= product.image %>" alt="" class="photo-current">
+<% } %>                <label><%= isNew ? 'Choose a photo' : 'Replace the photo (optional)' %>
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp"<%- isNew ? ' required' : '' %>>
+                    <small class="photo-rules"><strong>Best size: 1600 &times; 1600 px (square).</strong> Smallest we accept: 800 &times; 800 px. JPG, PNG or WebP, up to <strong>5 MB</strong>, and under 1 MB is ideal. The site shows it as a square and saves a lighter copy for you, so one clear, well-lit photo is enough.</small>
+                </label>
+                <label>Describe the photo
+                    <input type="text" name="image_alt" value="<%= product.image_alt %>" maxlength="160">
+                    <small>For people who cannot see it, like &ldquo;Black leather loafer with a gold buckle&rdquo;. Left empty, we use the name.</small>
+                </label>
+                <label>Which part of the photo to show
+                    <select name="image_focus">
+<% Object.keys(focusOptions).forEach(function (k) { %>                        <option value="<%= k %>"<%- product.image_focus === k ? ' selected' : '' %>><%= focusOptions[k] %></option>
+<% }) %>                    </select>
+                    <small>The photo is cropped into a square on the site. Pick Top, Centre or Bottom to choose what stays in view.</small>
+                </label>
+            </fieldset>
+
+            <div class="two">
+                <label>Position
+                    <input type="text" name="sort_order" inputmode="numeric" value="<%= product.sort_order %>">
+                    <small>Lower numbers show first.</small>
+                </label>
+                <label class="check">
+                    <input type="checkbox" name="published" value="1"<%- product.published ? ' checked' : '' %>>
+                    <span>Show on the website</span>
+                </label>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn"><%= isNew ? 'Add product' : 'Save changes' %></button>
+                <a href="/admin/products" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+<%- include('_bottom') %>

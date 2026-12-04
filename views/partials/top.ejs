@@ -1,0 +1,86 @@
+<%
+  var A = locals.active || '';
+  var cur = function (key) { return A === key ? ' aria-current="page"' : ''; };
+  var desc = locals.description || 'Shoes, sandals, belts and bags for people who are building.';
+%><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <meta name="description" content="<%= desc %>">
+    <script src="/js/theme-init.js"></script>
+<%- locals.headExtra || '' %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/<%= css %>.css">
+    <link rel="stylesheet" href="/css/shop.css">
+    <link rel="stylesheet" href="/css/theme.css">
+<% if (locals.gaId) { %>    <script src="/js/analytics.js" data-ga-id="<%= gaId %>" defer></script>
+<% } %></head>
+
+<body>
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/" class="logo">
+            <img src="/pictures/builtyful.png" alt="Builtyful">
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            <ul>
+                <li><a href="/shoes"<%- cur('shoes') %>><span class="icon icon-shoes" aria-hidden="true"></span>Shoes</a></li>
+                <li><a href="/sandals"<%- cur('sandals') %>><span class="icon icon-sandals" aria-hidden="true"></span>Sandals</a></li>
+                <li><a href="/belts"<%- cur('belts') %>><span class="icon icon-belts" aria-hidden="true"></span>Belts</a></li>
+                <li><a href="/bags"<%- cur('bags') %>><span class="icon icon-bags" aria-hidden="true"></span>Bags</a></li>
+                <li><a href="/our-story"<%- cur('story') %>>Story</a></li>
+                <li><a href="/cart"<%- cur('cart') %>>Cart<%= locals.cartCount ? ' (' + cartCount + ')' : '' %></a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="/#shop" class="nav-shop"><span class="icon icon-shop" aria-hidden="true"></span>Shop</a>
+            <div class="theme-toggle" role="group" aria-label="Colour theme">
+                <button type="button" class="theme-btn" data-theme-set="light" aria-label="Light theme" aria-pressed="true"><span class="icon icon-light" aria-hidden="true"></span></button>
+                <button type="button" class="theme-btn" data-theme-set="dark" aria-label="Dark theme" aria-pressed="false"><span class="icon icon-dark" aria-hidden="true"></span></button>
+            </div>
+        </div>
+
+        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <!-- Mobile menu (full screen, only used on phones) -->
+    <div class="mobile-menu" id="mobile-menu" hidden>
+        <div class="mobile-menu-bar">
+            <a href="/" class="logo">
+                <img src="/pictures/builtyful.png" alt="Builtyful">
+            </a>
+            <button class="menu-close" aria-label="Close menu">&times;</button>
+        </div>
+        <nav aria-label="Mobile navigation">
+            <ul class="menu-shop">
+                <li><a href="/shoes">Shoes</a></li>
+                <li><a href="/sandals">Sandals</a></li>
+                <li><a href="/belts">Belts</a></li>
+                <li><a href="/bags">Bags</a></li>
+            </ul>
+            <ul class="menu-company">
+                <li><a href="/our-story">Our story</a></li>
+                <li><a href="/journal">Journal</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/cart">Cart<%= locals.cartCount ? ' (' + cartCount + ')' : '' %></a></li>
+            </ul>
+            <div class="menu-theme">
+                <p>Theme</p>
+                <div class="theme-toggle" role="group" aria-label="Colour theme">
+                <button type="button" class="theme-btn" data-theme-set="light" aria-label="Light theme" aria-pressed="true"><span class="icon icon-light" aria-hidden="true"></span></button>
+                <button type="button" class="theme-btn" data-theme-set="dark" aria-label="Dark theme" aria-pressed="false"><span class="icon icon-dark" aria-hidden="true"></span></button>
+            </div>
+            </div>
+        </nav>
+    </div>
+

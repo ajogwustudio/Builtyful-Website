@@ -1,0 +1,57 @@
+<%
+  var F = locals.foot || '';
+  var fcur = function (key) { return F === key ? ' aria-current="page"' : ''; };
+%>
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <a href="/" class="footer-logo">
+                <img src="/pictures/builtyful-logo.png" alt="Builtyful">
+            </a>
+
+            <div class="footer-columns">
+                <div class="footer-column">
+                    <h3>Shop</h3>
+                    <ul>
+                        <li><a href="/shoes"<%- fcur('shoes') %>>Shoes</a></li>
+                        <li><a href="/sandals"<%- fcur('sandals') %>>Sandals</a></li>
+                        <li><a href="/belts"<%- fcur('belts') %>>Belts</a></li>
+                        <li><a href="/bags"<%- fcur('bags') %>>Bags</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="/our-story"<%- fcur('our-story') %>>Our story</a></li>
+                        <li><a href="/journal"<%- fcur('journal') %>>Journal</a></li>
+                        <li><a href="/press"<%- fcur('press') %>>Press</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="/contact"<%- fcur('contact') %>>Contact</a></li>
+                        <li><a href="/shipping"<%- fcur('shipping') %>>Shipping</a></li>
+                        <li><a href="/care-guide"<%- fcur('care-guide') %>>Care guide</a></li>
+                        <li><a href="/track">Track an order</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; <span id="year"><%= new Date().getFullYear() %></span> Builtyful Ltd</p>
+            <ul class="legal-links">
+                <li><a href="/privacy"<%- fcur('privacy') %>>Privacy</a></li>
+                <li><a href="/terms"<%- fcur('terms') %>>Terms</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="/js/site.js" defer></script>
+    <script src="/js/theme.js" defer></script>
+<% (locals.scripts || []).forEach(function (s) { %>    <script src="/js/<%= s %>.js" defer></script>
+<% }) %></body>
+</html>

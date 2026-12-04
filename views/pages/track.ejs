@@ -1,0 +1,25 @@
+<%- include('../partials/top', { title: 'Track an order | Builtyful', css: 'press', active: '', foot: '' }) %>
+    <main>
+
+        <section class="page-header">
+            <p class="eyebrow">Support</p>
+            <h1>Track an order.</h1>
+            <p class="page-intro">Enter your order reference and phone number.</p>
+        </section>
+
+        <section class="shop-body narrow">
+<% if (error) { %>            <p class="form-error box" role="alert"><%= error %></p>
+<% } %>            <form method="post" action="/track" class="shop-form">
+                <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+                <label>Order reference
+                    <input type="text" name="reference" value="<%= values.reference || '' %>" placeholder="BF-ABC123" maxlength="20" autocapitalize="characters" required>
+                </label>
+                <label>Phone number you used
+                    <input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="25" inputmode="tel" required>
+                </label>
+                <button type="submit" class="btn btn-primary btn-wide">Find my order</button>
+            </form>
+        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

@@ -1,0 +1,54 @@
+<%- include('../partials/top', { title: cat.title + ' | Builtyful', css: cat.css, active: cat.key, foot: cat.key, description: cat.intro }) %>
+    <main>
+
+        <!-- Page header -->
+        <section class="page-header">
+            <p class="breadcrumb">
+                <a href="/#shop">Shop</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page"><%= cat.title %></span>
+            </p>
+            <h1><%= cat.title %>.</h1>
+            <p class="page-intro"><%= cat.intro %></p>
+        </section>
+
+        <!-- Products -->
+        <section class="products" aria-label="<%= cat.title %>">
+            <div class="product-grid">
+
+<% products.forEach(function (p, i) { %>                <article class="product-card">
+                    <div class="product-image product-image--<%= p.image_focus %>">
+                        <img src="<%= p.image %>" alt="<%= p.image_alt %>" loading="<%= i < 2 ? 'eager' : 'lazy' %>" decoding="async">
+                    </div>
+                    <div class="product-info">
+                        <h2 class="product-name"><%= p.name %></h2>
+                        <p class="product-desc"><%= p.description %></p>
+                        <p class="product-price"><%= p.price > 0 ? naira(p.price) : 'Price coming soon' %></p>
+                        <div class="product-actions">
+<% if (p.price > 0 && p.stock > 0) { %>                            <a href="/product/<%= p.slug %>#buy" class="btn btn-primary">Buy</a>
+<% } else { %>                            <span class="btn btn-primary btn-disabled" aria-disabled="true"><%= p.price > 0 ? 'Sold out' : 'Coming soon' %></span>
+<% } %>                            <a href="/product/<%= p.slug %>" class="link-arrow">Learn more &rsaquo;</a>
+                        </div>
+                    </div>
+                </article>
+
+<% }) %><% if (cat.soon) { %>                <article class="product-card">
+                    <div class="product-image product-image--empty">
+                        <img src="/pictures/builtyful-icon.png" alt="">
+                    </div>
+                    <div class="product-info">
+                        <h2 class="product-name">More styles soon</h2>
+                        <p class="product-desc">New shoes are on the way.</p>
+                        <p class="product-price">Coming soon</p>
+                        <div class="product-actions">
+                            <a href="/contact" class="btn btn-primary">Notify me</a>
+                            <a href="/contact" class="link-arrow">Learn more &rsaquo;</a>
+                        </div>
+                    </div>
+                </article>
+<% } %>
+            </div>
+        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>

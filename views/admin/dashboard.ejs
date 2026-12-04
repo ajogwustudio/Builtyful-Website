@@ -1,0 +1,21 @@
+<%- include('_top', { title: 'Home', nav: 'home' }) %>
+        <h1>Welcome back</h1>
+
+        <div class="actions">
+            <a href="/admin/products/new" class="btn">Add a product</a>
+            <a href="/admin/posts/new" class="btn btn-outline">Write a journal post</a>
+        </div>
+
+        <div class="stats">
+            <a class="stat stat-alert" href="/admin/orders?status=payment_reported"><strong><%= stats.reported %></strong><span>payments to check</span></a>
+            <a class="stat" href="/admin/orders?status=paid"><strong><%= stats.toShip %></strong><span>paid, to ship</span></a>
+            <a class="stat" href="/admin/orders?status=awaiting_payment"><strong><%= stats.awaiting %></strong><span>waiting for payment</span></a>
+            <a class="stat" href="/admin/orders?status=all"><strong><%= stats.orders %></strong><span>orders in total</span></a>
+            <a class="stat" href="/admin/products"><strong><%= stats.products %></strong><span>products</span></a>
+            <a class="stat" href="/admin/products"><strong><%= stats.hidden %></strong><span>hidden</span></a>
+            <a class="stat" href="/admin/products"><strong><%= stats.soldOut %></strong><span>out of stock</span></a>
+            <a class="stat" href="/admin/products"><strong><%= stats.noPrice %></strong><span>without a price</span></a>
+            <a class="stat" href="/admin/posts"><strong><%= stats.posts %></strong><span>posts live</span></a>
+            <a class="stat" href="/admin/posts"><strong><%= stats.drafts %></strong><span>drafts</span></a>
+        </div>
+<%- include('_bottom') %>

@@ -1,0 +1,47 @@
+<%- include('../partials/top', { title: product.name + ' | Builtyful', css: 'press', active: cat ? cat.key : '', foot: cat ? cat.key : '', description: product.description || product.name }) %>
+<% var canBuy = product.price > 0 && product.stock > 0; %>
+    <main>
+
+        <section class="product-detail">
+            <div class="pd-image product-image--<%= product.image_focus %>">
+                <img src="<%= product.image %>" alt="<%= product.image_alt %>">
+            </div>
+
+            <div class="pd-info" id="buy">
+                <p class="crumbs">
+                    <a href="/#shop">Shop</a>
+<% if (cat) { %>                    <span aria-hidden="true">/</span>
+                    <a href="/<%= cat.key %>"><%= cat.title %></a>
+<% } %>                </p>
+                <h1><%= product.name %></h1>
+                <p class="pd-price"><%= product.price > 0 ? naira(product.price) : 'Price coming soon' %></p>
+<% if (product.description) { %>                <p class="pd-desc"><%= product.description %></p>
+<% } %>
+<% if (error) { %>                <p class="form-error" role="alert"><%= error %></p>
+<% } %>
+<% if (canBuy) { %>                <form method="post" action="/cart/add" class="buy-form">
+                    <input type="hidden" name="_csrf" value="<%= pcsrf %>">
+                    <input type="hidden" name="product_id" value="<%= product.id %>">
+<% if (sizes.length) { %>                    <fieldset class="size-picker">
+                        <legend>Size</legend>
+                        <div class="size-options">
+<% sizes.forEach(function (s) { %>                            <label class="size-option"><input type="radio" name="size" value="<%= s %>" required><span><%= s %></span></label>
+<% }) %>                        </div>
+                    </fieldset>
+<% } %>                    <label class="qty-field">Quantity
+                        <select name="qty">
+<% for (var q = 1; q <= maxQty; q++) { %>                            <option value="<%= q %>"><%= q %></option>
+<% } %>                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-wide">Add to cart</button>
+                </form>
+<% } else { %>                <p class="btn btn-primary btn-disabled btn-wide" aria-disabled="true"><%= product.price > 0 ? 'Sold out' : 'Coming soon' %></p>
+<% } %>
+<% if (detailsHtml) { %>                <div class="pd-details article">
+<%- detailsHtml %>                </div>
+<% } %>
+            </div>
+        </section>
+
+    </main>
+<%- include('../partials/bottom', { scripts: [] }) %>
