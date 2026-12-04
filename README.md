@@ -126,3 +126,5 @@ It is off until you set the ID. The admin pages never load it, and visitors who 
 1. Stock per size (stock is one number per product for now).
 2. Contact page: read the WhatsApp and Instagram details from Settings instead of the placeholders.
 3. Printable invoices and a receipt email when an order is marked paid or shipped.
+#   B u i l t y f u l - W e b s i t e  
+ 
